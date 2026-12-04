@@ -1,0 +1,13 @@
+# ImageNet-100 (50 images/class) + ResNet-50 trained from scratch (224px); measures the compute cost at a larger scale
+# First risk check: look at the time per run and the seed variation of the baseline, then fix the total iterations (target: 30-40 min per run)
+name: in100_phase1
+reference: baseline_s4000
+seeds: [0, 1, 2]
+overrides:
+  data: {name: imagenet100, root: data/imagenet100, n_per_class: 50, n_val_per_class: 50}
+  model: {name: resnet50_scratch}
+  train: {record_every: 500, batch_size: 64, lr: 0.1, weight_decay: 5.0e-4}
+conditions:
+  baseline_s4000: {train: {steps: 4000}}
+  baseline_s16000: {train: {steps: 16000}}
+  baseline_s32000: {train: {steps: 32000}}

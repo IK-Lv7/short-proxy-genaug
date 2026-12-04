@@ -1,0 +1,15 @@
+# Environment used only for the object-detection mAP evaluation (pycocotools).
+# Python from the default conda channel (3.11.17 in env augpred, also 3.10.22) occasionally gave impossible errors or segfaults
+# in this evaluation (7 crashes in 100 repeats on the same input); Python 3.11 from conda-forge reduced this to 1 in 100.
+# The cause was not found. Use conda-forge only (do not mix in defaults).
+# Create with: conda env create -f environment_eval.yml
+name: augpred-eval
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - numpy
+  - pip
+  - pip:
+      - pycocotools

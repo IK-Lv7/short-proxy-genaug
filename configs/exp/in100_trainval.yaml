@@ -1,0 +1,10 @@
+# Baseline that moves the validation data (50 images/class) into training, on ImageNet-100. Same settings as in100_gen (ResNet-50 from scratch, 32000 iterations)
+name: in100_trainval
+reference: in100_gen/baseline
+seeds: [0, 1, 2]
+overrides:
+  data: {name: imagenet100, root: data/imagenet100, n_per_class: 50, n_val_per_class: 50}
+  model: {name: resnet50_scratch}
+  train: {steps: 32000, record_every: 1000, batch_size: 64, lr: 0.1, weight_decay: 5.0e-4}
+conditions:
+  baseline_trainval: {data: {train_split: "train+val"}}

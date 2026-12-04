@@ -27,6 +27,7 @@ def main():
     p.add_argument("--fit-checkpoints", type=int, help="record per-image outputs on training data k times during training (for Cartography/EL2N)")
     p.add_argument("--gen-ratio", type=float, help="override the generated-image mix ratio (for experiments computing G from a subset of generated images). "
                    "skip conditions without generated images and those whose mix ratio is not 1.0")
+    p.add_argument("--gen-repeat", type=int, help="how many times to repeat the generated images chosen with --gen-ratio (to keep the mix ratio)")
     p.add_argument("--sample-loss-dir", help="save per-image losses to <dir>/<experiment>/<condition>/seed<n>.npz (for analysis)")
     args = p.parse_args()
 
@@ -44,7 +45,8 @@ def main():
     if args.fit_checkpoints:
         runs = [(c, s, deep_update(cfg, {"train": {"fit_checkpoints": args.fit_checkpoints}})) for c, s, cfg in runs]
     if args.gen_ratio:
-        runs = [(c, s, deep_update(cfg, {"aug": {"generated": {"ratio": args.gen_ratio}}})) for c, s, cfg in runs
+        g = {"ratio": args.gen_ratio, **({"repeat": args.gen_repeat} if args.gen_repeat else {})}
+        runs = [(c, s, deep_update(cfg, {"aug": {"generated": g}})) for c, s, cfg in runs
                 if (cfg["aug"].get("generated") or {}).get("ratio") == 1.0]
     for cond, seed, cfg in runs:
         if args.only and cond not in args.only:

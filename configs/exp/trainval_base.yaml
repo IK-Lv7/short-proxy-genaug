@@ -1,0 +1,9 @@
+# Baseline that moves the validation data (50 images/class) into training. CIFAR-100 subset 0, ResNet-18, 16000 total iterations
+# Delta is taken against the baseline of fixedsteps_gen (training data only). Val accuracy is meaningless here because the val images are trained on
+name: trainval_base
+reference: fixedsteps_gen/baseline
+seeds: [0, 1, 2, 3, 4]
+overrides:
+  train: {steps: 16000}
+conditions:
+  baseline_trainval: {data: {train_split: "train+val"}}

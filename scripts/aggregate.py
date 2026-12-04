@@ -19,6 +19,8 @@ def main():
     rows = []
     for f in sorted((root / "runs").glob("*/*/seed*.json")):
         r = json.loads(f.read_text())
+        if "test_acc" not in r:  # object-detection runs (mAP) go to a separate table (scripts/build_det_table.py)
+            continue
         rows.append({k: r[k] for k in ["experiment", "condition", "seed", "test_acc", "val_acc", "n_train", "wall_sec"]})
     if not rows:
         print("no runs")

@@ -1,0 +1,21 @@
+# ImageNet-100 (50 images/class) + ResNet-50 trained from scratch (224px), 32000 total iterations (about 31 min per run)
+# Conditions follow Food-101 (food_r50_gen), without SDXL
+name: in100_gen
+reference: baseline
+seeds: [0, 1, 2]
+overrides:
+  data: {name: imagenet100, root: data/imagenet100, n_per_class: 50, n_val_per_class: 50}
+  model: {name: resnet50_scratch}
+  train: {steps: 32000, record_every: 1000, batch_size: 64, lr: 0.1, weight_decay: 5.0e-4}
+conditions:
+  baseline: {}
+  roundtrip_r1.0: {aug: {generated: {name: resize_roundtrip_in, ratio: 1.0}}}
+  img2img_s0.5_r1.0: {aug: {generated: {name: img2img_s0.5_in, ratio: 1.0}}}
+  img2img_s1.0_r1.0: {aug: {generated: {name: img2img_s1.0_in, ratio: 1.0}}}
+  img2img_s1.0_r0.5: {aug: {generated: {name: img2img_s1.0_in, ratio: 0.5}}}
+  s1.0_noise0.25: {aug: {generated: {name: img2img_s1.0_in, ratio: 1.0, label_noise: {name: img2img_s1.0_wrong_in, rate: 0.25}}}}
+  s1.0_noise0.5: {aug: {generated: {name: img2img_s1.0_in, ratio: 1.0, label_noise: {name: img2img_s1.0_wrong_in, rate: 0.5}}}}
+  img2img_s1.0_g1.0_r1.0: {aug: {generated: {name: img2img_s1.0_g1.0_in, ratio: 1.0}}}
+  img2img_s1.0_sketch_r1.0: {aug: {generated: {name: img2img_s1.0_sketch_in, ratio: 1.0}}}
+  inpaint_center_m0.75_r1.0: {aug: {generated: {name: inpaint_center_m0.75_in, ratio: 1.0}}}
+  inpaint_border_k0.75_r1.0: {aug: {generated: {name: inpaint_border_k0.75_in, ratio: 1.0}}}

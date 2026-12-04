@@ -80,10 +80,11 @@ class VGGCIFAR(nn.Module):
 class PretrainedResNet50(nn.Module):
     """torchvision ImageNet-pretrained ResNet-50 (IMAGENET1K_V2). Replace only the last layer and fine-tune everything."""
 
-    def __init__(self, num_classes):
+    def __init__(self, num_classes, pretrained=True):
         super().__init__()
         from torchvision.models import ResNet50_Weights, resnet50
-        net = resnet50(weights=ResNet50_Weights.IMAGENET1K_V2)
+        # pretrained=False trains from scratch (used for ImageNet-100, whose test images the pretrained weights have seen)
+        net = resnet50(weights=ResNet50_Weights.IMAGENET1K_V2 if pretrained else None)
         net.fc = nn.Linear(net.fc.in_features, num_classes)
         self.net = net
         self.fc = net.fc
@@ -127,6 +128,8 @@ def build_model(cfg, num_classes=None):
         return PretrainedViTB16(num_classes)
     if name == "resnet50_pretrained":
         return PretrainedResNet50(num_classes)
+    if name == "resnet50_scratch":
+        return PretrainedResNet50(num_classes, pretrained=False)
     if name == "vgg11_cifar":
         return VGGCIFAR("vgg11", num_classes)
     raise ValueError(f"unknown model: {name}")

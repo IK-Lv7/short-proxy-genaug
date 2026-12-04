@@ -1,0 +1,13 @@
+# Pilot on object detection (small VOC2007 + Faster R-CNN). Only generation that keeps the box labels valid.
+# 3000 total iterations, lr 0.02 (chosen with voc_phase1; baseline test-mAP SD 0.14 pt over 3 seeds). Delta is against the baseline with the same steps
+name: voc_gen
+reference: baseline
+seeds: [0, 1, 2]
+overrides: {}
+conditions:
+  baseline: {}
+  roundtrip_r1.0: {aug: {generated: {name: roundtrip_det, ratio: 1.0}}}
+  bg_inpaint_r1.0: {aug: {generated: {name: bg_inpaint, ratio: 1.0}}}
+  bg_inpaint_s0.6_r1.0: {aug: {generated: {name: bg_inpaint_s0.6, ratio: 1.0}}}
+  obj_regen_r1.0: {aug: {generated: {name: obj_regen, ratio: 1.0}}}
+  obj_wrong_r1.0: {aug: {generated: {name: obj_wrong, ratio: 1.0}}}

@@ -15,7 +15,7 @@ def class_names(dataset):
     """Class names used in prompts (in label order)."""
     if dataset == "cifar100":
         return [c.replace("_", " ") for c in CIFAR100_CLASSES]
-    if dataset in ("tinyimagenet", "flowers102", "food101"):
+    if dataset in ("tinyimagenet", "flowers102", "food101", "imagenet100"):
         return json.loads((Path(__file__).parent / f"{dataset}_classes.json").read_text())["names"]
     raise ValueError(dataset)
 

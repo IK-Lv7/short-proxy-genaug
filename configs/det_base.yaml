@@ -1,0 +1,23 @@
+# Common settings of the object-detection experiments (configs/base.yaml is for classification; scripts/run_det.py reads this file)
+data:
+  name: voc2007
+  root: data/voc2007
+  split: splits/voc2007_det_n50_s0.json
+model:
+  name: fasterrcnn_r50_fpn      # ImageNet backbone only (pretrained full-detector weights have seen VOC boxes, so they are not used)
+  min_size: 512
+  max_size: 683
+train:
+  steps: 3000
+  batch_size: 8
+  lr: 0.02
+  momentum: 0.9
+  weight_decay: 1.0e-4
+  warmup: 200
+  num_workers: 8
+  amp: true
+  record_every: 500
+  eval_max_test: null           # for quick checks: evaluate only the first N test images
+aug:
+  flip: true
+  generated: null               # generative augmentation (set by the experiment files)

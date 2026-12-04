@@ -11,10 +11,10 @@ import yaml
 from scipy import stats
 
 EXPS = ["fixedsteps_gen", "labelnoise_gen", "inpaint_gen", "ratio_gen", "heldout_gen", "sub1_gen", "tin_gen", "tin_gen2",
-        "vgg_gen", "conventional_aug", "sdxl_gen", "flowers_gen", "c100pt_gen", "vit_gen", "flowers_ti"]
+        "vgg_gen", "conventional_aug", "sdxl_gen", "flowers_gen", "c100pt_gen", "vit_gen", "flowers_ti", "in100_gen"]
 GROUP = {"fixedsteps_gen": "main", "labelnoise_gen": "main", "inpaint_gen": "main", "ratio_gen": "main",
          "heldout_gen": "heldout", "sub1_gen": "subset1", "tin_gen": "tinyimagenet", "tin_gen2": "tinyimagenet",
-         "vgg_gen": "vgg11", "conventional_aug": "conventional", "sdxl_gen": "sdxl", "flowers_gen": "flowers102", "c100pt_gen": "c100pt", "vit_gen": "vit", "flowers_ti": "flowers_ti"}
+         "vgg_gen": "vgg11", "conventional_aug": "conventional", "sdxl_gen": "sdxl", "flowers_gen": "flowers102", "c100pt_gen": "c100pt", "vit_gen": "vit", "flowers_ti": "flowers_ti", "in100_gen": "imagenet100"}
 
 
 def method_of(cond):

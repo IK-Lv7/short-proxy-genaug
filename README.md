@@ -6,26 +6,33 @@ Preprint: https://doi.org/10.5281/zenodo.24156590 (Zenodo; this DOI always point
 This repository contains only what is needed to check and reproduce the experiments and analyses in the paper.
 Datasets, generated images and model weights are not included (see "Reproducing").
 
+The tables numbered below refer to the v5 preprint.
+The experiments and analyses added after it (ImageNet-100, object detection, and further selection baselines) are listed separately in "Added after the v5 preprint".
+
 **Sign of G.** The paper defines G = (loss on real images) − (loss on generated images).
 `results/all_conditions.csv`, `results/review/`, `results/review2/` and `results/review3/` store the opposite sign (generated − real); the column or predictor is labelled `G<B>` or `-G` there.
-`results/review5/`, `results/review6/` and `results/food_summary.csv` use the paper's sign.
+`results/review5/` to `results/review8/`, `results/food_summary.csv` and `results/detection_voc.csv` use the paper's sign.
 Every run file in `results/runs/` (after extracting) has `fit_loss_real` and `fit_loss_gen`, from which G can be computed with either sign.
 
 ## Contents
 
 | Path | Content |
 |---|---|
-| `src/augpred/` | Library code: data, models, training, generation, metrics |
+| `src/augpred/` | Library code: data, models, training, generation, metrics, object detection (`det.py`, `det_generate.py`) |
 | `scripts/` | Command-line entry points (below) |
-| `configs/` | Experiment settings (`exp/`: conditions and seeds) and generation settings (`gen/`) |
+| `configs/` | Experiment settings (`exp/`: conditions and seeds) and generation settings (`gen/`); `det_base.yaml` is the base for object detection |
 | `splits/` | Indices of the low-data training and validation subsets |
 | `results/runs.tar.gz` | Per-seed result of every training run (one JSON file per run, with the configuration and the training curve). Extract it first: `tar -xzf results/runs.tar.gz -C results` |
-| `results/runs.csv`, `results/conditions.csv` | Per-seed and per-condition summaries of the runs |
-| `results/all_conditions.csv` | One row per condition: Δ, p-value, training-free metrics, P and G |
+| `results/runs.csv`, `results/conditions.csv` | Per-seed and per-condition summaries of the classification runs |
+| `results/all_conditions.csv` | One row per classification condition: Δ, p-value, training-free metrics, P and G |
+| `results/detection_voc.csv` | One row per object-detection condition: ΔmAP, P and G |
 | `results/metrics.csv`, `results/metrics2.csv`, `results/ds_metrics.csv` | Training-free metrics |
 | `environment.yml` | Software environment |
+| `environment_eval.yml` | Separate environment for the object-detection mAP evaluation (see "Object detection" below) |
 
 ## Where each part of the paper comes from
+
+### v5 preprint
 
 | Paper | Configs | Scripts | Results |
 |---|---|---|---|
@@ -45,8 +52,21 @@ Every run file in `results/runs/` (after extracting) has `fit_loss_real` and `fi
 | Table 12 (reduced diversity) | `exp/review6_gen.yaml`, `gen/review6.yaml` | `review6_diversity.py`, `review6_analysis.py` | `review6/` |
 | Appendix B (training and generation details) | `base.yaml`, `exp/*.yaml`, `gen/*.yaml` | | |
 
-The experiment files group conditions by setting: `fixedsteps_gen`, `labelnoise_gen`, `inpaint_gen`, `ratio_gen`, `heldout_gen`, `sdxl_gen` (CIFAR-100, ResNet-18), `sub1_gen` (second CIFAR-100 subset), `vgg_gen` (VGG-11), `tin_gen`, `tin_gen2` (Tiny-ImageNet), `c100pt_gen`, `vit_gen` (pretrained ResNet-50 and ViT-B/16 on CIFAR-100), `flowers_gen` (Flowers102), `food_r50_gen`, `food_vit_gen` (Food-101), `combo_gen`, `flowers_ta_gen` (on top of TrivialAugment), `filter_gen`, `shortcut_gen`, `review6_gen`, `metric_models` (classifiers used by some training-free metrics).
-`*_phase1` and `steps<N>__` runs choose the iteration budget; `extra__` runs are additional seeds.
+### Added after the v5 preprint
+
+| Part | Configs | Scripts | Results |
+|---|---|---|---|
+| ImageNet-100, ResNet-50 from scratch (224px) | `exp/in100_phase1.yaml`, `exp/in100_gen.yaml`, `gen/imagenet100.yaml` | `prepare_imagenet100.py`, `run_exp.py`, `build_table.py` | `runs/in100_*`, `runs/proxyfit2000__in100_gen`, `all_conditions.csv` |
+| Object detection, VOC2007 + Faster R-CNN (pilot) | `det_base.yaml`, `exp/voc_phase1.yaml`, `exp/voc_gen.yaml`, `gen/voc.yaml` | `prepare_voc2007.py`, `generate_det.py`, `run_det.py`, `build_det_table.py` | `runs/voc_*`, `runs/proxyfit1000__voc_gen`, `runs/basecheck__voc_gen`, `detection_voc.csv` |
+| Selection: choosing by validation accuracy, random k at equal cost, approximate Successive Halving, union of the top 3 by G and P | | `review7_analysis.py`, `review8_analysis.py` | `review7/selection.csv`, `review8/selection.csv` |
+| Intervals for ρ(G,Δ) − ρ(P,Δ) (bootstrap and Zou's method); ρ for object detection | | `review7_analysis.py`, `review8_analysis.py` | `review7/rho_boot.csv`, `review8/zou.csv`, `review8/det_rho.csv` |
+| Seed noise of G, real vs. generated loss, proxy length, detection loss components | | `review7_analysis.py` | `review7/g_noise.csv`, `loss_split.csv`, `proxy_length.csv`, `det_components.csv` (uses `runs/proxyfit{250,500,1000,2000,4000}__*`) |
+| G from a subset of the generated images, with and without repetition | same experiment files, `run_exp.py --gen-ratio <r> [--gen-repeat <k>]` | `review7_repeat.py` | `runs/frac*`, `runs/rep*`, `review7/repeat.csv` |
+| Moving the validation data into training (baseline) | `exp/trainval_base.yaml`, `exp/in100_trainval.yaml` | `review7_repeat.py` | `runs/trainval_base`, `runs/in100_trainval`, `review7/trainval.csv` |
+| Doubled full-run budget (32000 iterations) | `exp/budget32k_gen.yaml` | `run_exp.py` | `runs/budget32k_gen` |
+
+The experiment files group conditions by setting: `fixedsteps_gen`, `labelnoise_gen`, `inpaint_gen`, `ratio_gen`, `heldout_gen`, `sdxl_gen` (CIFAR-100, ResNet-18), `sub1_gen` (second CIFAR-100 subset), `vgg_gen` (VGG-11), `tin_gen`, `tin_gen2` (Tiny-ImageNet), `c100pt_gen`, `vit_gen` (pretrained ResNet-50 and ViT-B/16 on CIFAR-100), `flowers_gen` (Flowers102), `food_r50_gen`, `food_vit_gen` (Food-101), `in100_gen` (ImageNet-100), `voc_gen` (VOC2007 detection), `combo_gen`, `flowers_ta_gen` (on top of TrivialAugment), `filter_gen`, `shortcut_gen`, `review6_gen`, `trainval_base`, `in100_trainval`, `budget32k_gen`, `metric_models` (classifiers used by some training-free metrics).
+`*_phase1` and `steps<N>__` runs choose the iteration budget; `extra__` runs are additional seeds; `basecheck__voc_gen` holds extra baseline seeds for detection.
 
 ## Reproducing
 
@@ -69,6 +89,7 @@ LaTeX tables that the scripts produce are written to `results/tables/`.
 ```bash
 python scripts/aggregate.py               # per-seed results -> results/runs.csv, results/conditions.csv (Delta per condition)
 python scripts/build_table.py             # all conditions with Delta, FID, DS, P, G -> results/all_conditions.csv (Table 2, Figure 2)
+python scripts/build_det_table.py         # object detection -> results/detection_voc.csv
 python scripts/review_analyses.py         # rank correlations without label noise, bootstrap intervals (Table 2, Appendix D)
 python scripts/review2_baselines.py       # trivial predictors and partial correlation controlling for strength and ratio (Table 3)
 python scripts/review2_early.py           # confidence, EL2N, learning-curve extrapolation and validation loss (Table 3)
@@ -77,6 +98,9 @@ python scripts/review3_analyses.py        # robustness: top half, NDCG, leave on
 python scripts/food_analysis.py           # Food-101 (Table 9)
 python scripts/review5_analysis.py        # Flowers102 with TrivialAugment, near-duplicates and shortcuts (Tables 10 and 11)
 python scripts/review6_analysis.py        # sets with reduced diversity (Table 12)
+python scripts/review7_analysis.py        # selection by validation accuracy, intervals, seed noise, proxy length -> results/review7/
+python scripts/review7_repeat.py          # G from repeated subsets; validation data moved into training -> results/review7/
+python scripts/review8_analysis.py        # random k, Successive Halving, union of G and P, Zou intervals -> results/review8/ (run after review7_analysis.py)
 ```
 
 ### (B) Rerun the experiments
@@ -86,7 +110,7 @@ Steps 1 to 4 are in the order they must be run.
 **1. Prepare the datasets** (downloads or reads the raw data and saves the low-data subsets given in `splits/`)
 
 ```bash
-python scripts/prepare_cifar100.py        # also prepare_tinyimagenet.py, prepare_flowers102.py, prepare_food101.py
+python scripts/prepare_cifar100.py        # also prepare_tinyimagenet.py, prepare_flowers102.py, prepare_food101.py, prepare_imagenet100.py, prepare_voc2007.py
 ```
 
 **2. Generate the images** (Stable Diffusion; the images are cached under `data/generated/` and are not regenerated)
@@ -99,12 +123,15 @@ Each experiment file in `configs/exp/` needs the images of these generation file
 
 | Experiment files | Generation files |
 |---|---|
-| `fixedsteps_gen`, `labelnoise_gen`, `ratio_gen`, `pilot_gen` | `pilot.yaml` |
+| `fixedsteps_gen`, `labelnoise_gen`, `ratio_gen`, `pilot_gen`, `budget32k_gen` | `pilot.yaml` (`budget32k_gen` also `inpaint.yaml`, `heldout.yaml`) |
 | `inpaint_gen`, `heldout_gen`, `sdxl_gen` | the file of the same name |
 | `combo_gen`, `vgg_gen`, `c100pt_gen`, `vit_gen` | `pilot.yaml`, `inpaint.yaml`, `heldout.yaml` (`c100pt_gen` and `vit_gen` also `sdxl.yaml`) |
 | `filter_gen` | `pilot.yaml`, `heldout.yaml`, `filter.yaml` |
 | `sub1_gen`, `tin_gen`, `tin_gen2`, `flowers_gen`, `food_*_gen`, `review6_gen` | the file of the same name (`flowers.yaml`, `food.yaml`, ...; `tin_gen2` uses `tin.yaml`; `flowers_ta_gen` uses `flowers.yaml`) |
+| `in100_gen` | `imagenet100.yaml` |
+| `voc_gen` | `python scripts/generate_det.py configs/gen/voc.yaml` (written to `data/generated_det/`) |
 | `shortcut_gen` | `python scripts/make_shortcut_sets.py` (built from existing generated images, no diffusion model) |
+| `trainval_base`, `in100_trainval` | none (real images only) |
 
 **3. Train the full runs** (train with the images added and measure the test accuracy; this gives Delta; one condition x seed per result file)
 
@@ -112,7 +139,7 @@ Each experiment file in `configs/exp/` needs the images of these generation file
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml
 ```
 
-**4. Train the proxy runs** (the short runs that give P and G; 1000 iterations from scratch, 250 for the pretrained models)
+**4. Train the proxy runs** (the short runs that give P and G; 1000 iterations from scratch, 250 for the pretrained models, 2000 for ImageNet-100)
 
 ```bash
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0 1 2 --prefix proxyfit1000__
@@ -125,17 +152,42 @@ python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --stop-at 1000 --seeds 0 1 2 --prefix trunc1000__                     # full schedule stopped early (learning-curve extrapolation)
 ```
 
+Extra runs for the analyses added after the v5 preprint:
+
+```bash
+# proxy runs of other lengths (proxy length, Successive Halving): B = 500, 2000, 4000 from scratch; 250, 500 for the pretrained models
+python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 2000 --seeds 0 1 2 --prefix proxyfit2000__
+# G from a subset of the generated images: 10% / 25% without repetition, and repeated to a mix ratio of 1.0
+python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0 1 2 --gen-ratio 0.1 --prefix frac10_1000__
+python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0 1 2 --gen-ratio 0.1 --gen-repeat 10 --prefix rep10_1000__
+python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0 1 2 --gen-ratio 0.25 --gen-repeat 4 --prefix rep25_1000__
+```
+
 Then run the scripts of (A).
 Training-free metrics (FID, KID, Discriminative Span and others) are computed before that with
 `python scripts/compute_metrics.py <exp.yaml>`, `compute_metrics2.py` and `compute_ds.py` (they write `results/metrics*.csv` and `results/ds_metrics.csv`).
 
 Runs whose results already exist are skipped (`--force` overwrites, `--only <condition>` selects conditions).
 Experiments were run on a single 16 GB GPU, one job at a time.
-Tiny-ImageNet is subject to the ImageNet terms of access; images derived from it are not distributed.
+Tiny-ImageNet and ImageNet-100 are subject to the ImageNet terms of access, and VOC2007 to the VOC terms; images derived from them are not distributed.
+
+### Object detection
+
+Detection uses `scripts/run_det.py` in place of `run_exp.py`, with the same options:
+
+```bash
+conda env create -f environment_eval.yml                 # env augpred-eval, used only for the mAP evaluation
+python scripts/run_det.py configs/exp/voc_gen.yaml --seeds 0 1 2                                  # full runs (3000 iterations)
+python scripts/run_det.py configs/exp/voc_gen.yaml --steps 1000 --seeds 0 1 2 --prefix proxyfit1000__   # proxy runs
+```
+
+The mAP evaluation (pycocotools) runs in a separate process in the env `augpred-eval` (Python from conda-forge), because Python from the default conda channel occasionally crashed during it.
+By default it uses `~/miniconda3/envs/augpred-eval/bin/python`; set `COCO_EVAL_PYTHON` to use a Python interpreter elsewhere.
 
 ## Archive and citation
 
-The code and results of release v1.0.0 are archived on Zenodo: [10.5281/zenodo.24156494](https://doi.org/10.5281/zenodo.24156494).
+The code and results of release v1.0.0 (the v5 preprint) are archived on Zenodo: [10.5281/zenodo.24156494](https://doi.org/10.5281/zenodo.24156494).
+The additions listed under "Added after the v5 preprint" are not part of that archive.
 
 ## License
 

@@ -1,0 +1,9 @@
+# VOC2007 (small setting, 50 images/class) + Faster R-CNN (ImageNet backbone). First risk check with the baseline only
+# Look at the time per run, learning rate, total iterations and seed variation (AP50 and mAP@[.5:.95]); the proxy budget is also fixed here
+name: voc_phase1
+reference: baseline_lr0.01_s3000
+seeds: [0, 1, 2]
+overrides: {}
+conditions:
+  baseline_lr0.01_s3000: {train: {lr: 0.01, steps: 3000}}
+  baseline_lr0.02_s3000: {train: {lr: 0.02, steps: 3000}}

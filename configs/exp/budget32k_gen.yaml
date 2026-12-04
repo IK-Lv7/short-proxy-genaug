@@ -1,0 +1,25 @@
+# Check that the ranking of Delta and the predictive power of G hold when the full-run budget is doubled (32000 total iterations)
+# Same conditions as the 16000-iteration experiments (fixedsteps_gen and others). G uses the existing proxy runs (1000 iterations)
+name: budget32k_gen
+reference: baseline
+seeds: [0, 1, 2, 3, 4]
+overrides:
+  train: {steps: 32000, record_every: 400}
+conditions:
+  baseline: {}
+  roundtrip_r1.0:
+    aug: {generated: {name: resize_roundtrip, ratio: 1.0}}
+  img2img_s0.5_r1.0:
+    aug: {generated: {name: img2img_s0.5, ratio: 1.0}}
+  img2img_s1.0_r1.0:
+    aug: {generated: {name: img2img_s1.0, ratio: 1.0}}
+  inpaint_center_m0.75_r1.0:
+    aug: {generated: {name: inpaint_center_m0.75, ratio: 1.0}}
+  inpaint_border_k0.75_r1.0:
+    aug: {generated: {name: inpaint_border_k0.75, ratio: 1.0}}
+  img2img_s1.0_sketch_r1.0:
+    aug: {generated: {name: img2img_s1.0_sketch, ratio: 1.0}}
+  img2img_s1.0_g1.0_r1.0:
+    aug: {generated: {name: img2img_s1.0_g1.0, ratio: 1.0}}
+  s1.0_noise0.5:
+    aug: {generated: {name: img2img_s1.0, ratio: 1.0, label_noise: {name: img2img_s1.0_wrong, rate: 0.5}}}

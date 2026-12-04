@@ -1,0 +1,21 @@
+# Generation for VOC2007 (858 training images). Only inpainting that keeps the box labels valid, plus the resize-only control (roundtrip)
+common:
+  source: {root: data/voc2007, split: splits/voc2007_det_n50_s0.json}
+  out_root: data/generated_det
+  seed: 0
+  resolution: 512
+  cache_dir: data/hf_cache
+  model: stable-diffusion-v1-5/stable-diffusion-inpainting
+  variant: fp16
+  prompt: "a photo of {cls}"
+  negative_prompt: "blurry, low quality, text, watermark"
+  guidance_scale: 7.5
+  num_inference_steps: 30
+  strength: 1.0
+  margin: 0.05
+variants:
+  roundtrip_det: {method: resize_roundtrip}
+  bg_inpaint: {method: inpaint, mask_mode: bg}
+  bg_inpaint_s0.6: {method: inpaint, mask_mode: bg, strength: 0.6}
+  obj_regen: {method: inpaint, mask_mode: obj}
+  obj_wrong: {method: inpaint, mask_mode: obj, wrong_prompt: true}

@@ -22,6 +22,9 @@ DATASETS = {
     # 100 images/class chosen from official train and test, stored at 256px (scripts/prepare_food101.py); cropped to 224px in training
     "food101": {"file": "food101.npz", "size": 256, "crop": 224, "num_classes": 101,
                 "mean": (0.485, 0.456, 0.406), "std": (0.229, 0.224, 0.225)},
+    # ImageNet-100 (the 100 CMC classes): 100 images/class from official train, stored at 256px (scripts/prepare_imagenet100.py)
+    "imagenet100": {"file": "imagenet100.npz", "size": 256, "crop": 224, "num_classes": 100,
+                    "mean": (0.485, 0.456, 0.406), "std": (0.229, 0.224, 0.225)},
 }
 
 
@@ -119,7 +122,8 @@ def load_generated(gcfg, dcfg, n_real, return_src=False, return_meta=False):
     gcfg: {name, ratio, sample_seed (default 0), root (default data/generated),
            label_noise: {name: set generated with wrong prompts, rate: fraction to replace} (optional),
            filter: {frac: fraction, by: loss | random, score: npy of per-image losses (when by: loss),
-                    replace: set generated with another seed (if omitted, only remove)} (optional)}
+                    replace: set generated with another seed (if omitted, only remove)} (optional),
+           repeat: how many times to repeat the chosen images (after label-noise swapping) (optional; to keep the mix ratio with a subset of images)}
     With label_noise, a fraction rate of the selected images is replaced by images generated from the same
     source image with a different class's prompt. Labels stay the original class (= label noise).
     """
@@ -167,6 +171,11 @@ def load_generated(gcfg, dcfg, n_real, return_src=False, return_meta=False):
             x_sel, y_sel, src_sel = x_sel[keep], y_sel[keep], src_sel[keep]
             swap = np.flatnonzero(np.isin(keep, swap))
             n = len(keep)
+    rep = int(gcfg.get("repeat", 1))
+    if rep > 1:  # repeat the same images rep times; label-noise images are repeated as they are
+        x_sel, y_sel, src_sel = np.concatenate([x_sel] * rep), np.concatenate([y_sel] * rep), np.concatenate([src_sel] * rep)
+        swap = np.concatenate([swap + k * n for k in range(rep)])
+        n = n * rep
     x_t = torch.from_numpy(x_sel).permute(0, 3, 1, 2).contiguous()
     if return_meta:  # for analysis: source image indices of selected images, and whether each was replaced by label noise
         swapped = np.zeros(n, dtype=bool)
@@ -184,7 +193,10 @@ def build_datasets(cfg):
     tr_key, val_key = "train", "val"
     if dcfg.get("train_split") == "val":  # train on validation images (for the Affinity reference model; avoids the training subset)
         tr_key, val_key = "val", "train"
-    x_train, y_train = x_tr[split[tr_key]], y_tr[split[tr_key]]
+    if dcfg.get("train_split") == "train+val":  # also train on the validation images (baseline that moves validation data into training; val accuracy is then meaningless)
+        x_train, y_train = x_tr[split["train"] + split["val"]], y_tr[split["train"] + split["val"]]
+    else:
+        x_train, y_train = x_tr[split[tr_key]], y_tr[split[tr_key]]
     n_real = len(y_train)
     if aug_cfg.get("generated"):
         x_gen, y_gen, gen_meta = load_generated(aug_cfg["generated"], dcfg, n_real=len(y_train), return_meta=True)
