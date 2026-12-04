@@ -1,13 +1,14 @@
 # short-proxy-genaug
 
-Code, configurations and per-seed results for the paper "Can a Short Training Run Choose a Generative Data Augmentation?".
+Code, configurations and per-seed results for the paper "Can the Effect of Generative Data Augmentation Be Estimated in Advance? Distribution Metrics versus Short Proxy Training".
 Preprint: https://doi.org/10.5281/zenodo.24156590 (Zenodo; this DOI always points to the latest version).
+The first version of the preprint was titled "Can a Short Training Run Choose a Generative Data Augmentation?"; its code and results are release v1.0.0.
 
 This repository contains only what is needed to check and reproduce the experiments and analyses in the paper.
 Datasets, generated images and model weights are not included (see "Reproducing").
 
-The tables numbered below refer to the v5 preprint.
-The experiments and analyses added after it (ImageNet-100, object detection, and further selection baselines) are listed separately in "Added after the v5 preprint".
+The table and figure numbers below refer to the current version of the preprint (release v2.0.0).
+Results that are kept here but are not reported in the paper are listed separately in "Not reported in the paper".
 
 **Sign of G.** The paper defines G = (loss on real images) − (loss on generated images).
 `results/all_conditions.csv`, `results/review/`, `results/review2/` and `results/review3/` store the opposite sign (generated − real); the column or predictor is labelled `G<B>` or `-G` there.
@@ -32,36 +33,45 @@ Every run file in `results/runs/` (after extracting) has `fit_loss_real` and `fi
 
 ## Where each part of the paper comes from
 
-### v5 preprint
+### Main text
 
 | Paper | Configs | Scripts | Results |
 |---|---|---|---|
-| Table 1 (fixed iteration budget) | `exp/phase1_seed_variance.yaml`, `exp/pilot_gen.yaml`, `exp/fixedsteps_gen.yaml` | `run_exp.py`, `aggregate.py` | `runs.csv` |
+| Δ with a fixed iteration budget (Section 4, Table 8) | `exp/phase1_seed_variance.yaml`, `exp/pilot_gen.yaml`, `exp/fixedsteps_gen.yaml` | `run_exp.py`, `aggregate.py` | `runs.csv` |
 | Generated images (Figure 1) | `gen/*.yaml` | `generate.py` | (not included) |
-| Training-free metrics | | `compute_metrics.py`, `compute_metrics2.py`, `compute_ds.py` | `metrics*.csv`, `ds_metrics.csv` |
+| Training-free metrics (FID, FD-DINOv2, class-conditional KID, coverage, Discriminative Span) | | `compute_metrics.py`, `compute_metrics2.py`, `compute_ds.py` | `metrics*.csv`, `ds_metrics.csv` |
 | P and G (proxy runs) | same experiment files as the full runs | `run_exp.py --steps <B> --seeds 0 1 2 --prefix proxyfit<B>__` | `runs/proxyfit*` |
-| Table 2, Figure 2, Appendix D | | `build_table.py`, `review_analyses.py` | `all_conditions.csv`, `review/` |
-| Table 3 (trivial predictors, early-training signals) | | `review2_baselines.py`, `review2_early.py` | `runs/cart*`, `runs/trunc*`, `review2/` |
-| Table 4 (selection) | | `selection_sim.py` | `selection_sim.csv` |
-| Table 5 (cost) | | `cost_table.py` (needs the generated images) | `cost.csv` |
-| Table 6 (on top of TrivialAugment, CIFAR-100) | `exp/combo_gen.yaml` | `run_exp.py` | `runs/combo_gen`, `runs/proxyfit1000__combo_gen` |
-| Table 7 (dropping / regenerating images) | `exp/filter_gen.yaml`, `gen/filter.yaml` | `run_exp.py --sample-loss-dir`, `make_filter_scores.py` | `runs/proxysample1000__*`, `filter_scores/`, `runs/filter_gen` |
-| Table 8 (robustness) | | `review3_analyses.py` | `review3/` |
-| Table 9 (Food-101) | `exp/food_*.yaml`, `gen/food.yaml` | `prepare_food101.py`, `food_analysis.py` | `runs/food_*`, `food_summary.csv` |
-| Tables 10 and 11 (Flowers102 with TrivialAugment; near-duplicates and shortcuts) | `exp/flowers_ta_gen.yaml`, `exp/shortcut_gen.yaml` | `make_shortcut_sets.py`, `review5_analysis.py` | `review5/` |
-| Table 12 (reduced diversity) | `exp/review6_gen.yaml`, `gen/review6.yaml` | `review6_diversity.py`, `review6_analysis.py` | `review6/` |
-| Appendix B (training and generation details) | `base.yaml`, `exp/*.yaml`, `gen/*.yaml` | | |
+| Table 1 (rank correlation of each predictor with Δ, 95% interval for G), Figure 2 | | `build_table.py`, `review_analyses.py` | `all_conditions.csv`, `review/` |
+| Table 2 (ImageNet-100, ResNet-50 from scratch, 224px) | `exp/in100_phase1.yaml`, `exp/in100_gen.yaml`, `gen/imagenet100.yaml` | `prepare_imagenet100.py`, `run_exp.py`, `build_table.py` | `runs/in100_*`, `runs/proxyfit2000__in100_gen`, `all_conditions.csv` |
+| Table 3 (selection: top 3 by G or P chosen by validation accuracy, random k at equal cost, approximate Successive Halving, union of G and P) | proxy runs of several lengths (below) | `review7_analysis.py`, `review8_analysis.py` | `review7/selection.csv`, `review8/selection.csv` |
+| Table 4 (cost) | | `cost_table.py` (needs the generated images; the ImageNet-100 row was summed by hand from the timings of the same runs) | `cost.csv` |
+| Table 5 (object detection, VOC2007 + Faster R-CNN) | `det_base.yaml`, `exp/voc_phase1.yaml`, `exp/voc_gen.yaml`, `gen/voc.yaml` | `prepare_voc2007.py`, `generate_det.py`, `run_det.py`, `build_det_table.py`, `review8_analysis.py` | `runs/voc_*`, `runs/proxyfit1000__voc_gen`, `runs/basecheck__voc_gen`, `detection_voc.csv`, `review8/det_rho.csv` |
+| Table 6 (near-duplicates and colour patches) | `exp/shortcut_gen.yaml` | `make_shortcut_sets.py`, `review5_analysis.py` | `review5/` |
+| Section 6: Flowers102 with TrivialAugment | `exp/flowers_ta_gen.yaml` | `review5_analysis.py` | `review5/` |
+| Section 6: sets generated from one seed (reduced diversity) | `exp/review6_gen.yaml`, `gen/review6.yaml` | `review6_diversity.py`, `review6_analysis.py` | `review6/` |
 
-### Added after the v5 preprint
+### Appendix
+
+| Paper | Configs | Scripts | Results |
+|---|---|---|---|
+| Appendices A–C, Table 7 (settings, training and generation details, detection setup) | `base.yaml`, `det_base.yaml`, `exp/*.yaml`, `gen/*.yaml` | | |
+| Table 8 (fixed epochs vs. fixed iterations) | `exp/phase1_seed_variance.yaml`, `exp/fixedsteps_gen.yaml` | `aggregate.py` | `runs.csv` |
+| Table 9 (trivial predictors, partial correlation, other early-training signals) | | `review2_baselines.py`, `review2_early.py` | `runs/cart*`, `runs/trunc*`, `review2/` |
+| Table 10 (robustness: top half, NDCG, leave one family out) | | `review3_analyses.py` | `review3/` |
+| Table 11 (intervals for ρ(G,Δ) − ρ(P,Δ): bootstrap and Zou's method) | | `review7_analysis.py`, `review8_analysis.py` | `review7/rho_boot.csv`, `review8/zou.csv` |
+| Table 12 (removing or regenerating high-loss images) | `exp/filter_gen.yaml`, `gen/filter.yaml` | `run_exp.py --sample-loss-dir`, `make_filter_scores.py` | `runs/proxysample1000__*`, `filter_scores/`, `runs/filter_gen` |
+| Table 13 (Food-101) | `exp/food_*.yaml`, `gen/food.yaml` | `prepare_food101.py`, `food_analysis.py` | `runs/food_*`, `food_summary.csv` |
+| Table 14 (G from a subset of the generated images, with and without repetition) | same experiment files, `run_exp.py --gen-ratio <r> [--gen-repeat <k>]` | `review7_repeat.py` | `runs/frac*`, `runs/rep*`, `review7/repeat.csv` |
+
+### Not reported in the paper
+
+These results were produced while preparing the paper and are kept for completeness.
 
 | Part | Configs | Scripts | Results |
 |---|---|---|---|
-| ImageNet-100, ResNet-50 from scratch (224px) | `exp/in100_phase1.yaml`, `exp/in100_gen.yaml`, `gen/imagenet100.yaml` | `prepare_imagenet100.py`, `run_exp.py`, `build_table.py` | `runs/in100_*`, `runs/proxyfit2000__in100_gen`, `all_conditions.csv` |
-| Object detection, VOC2007 + Faster R-CNN (pilot) | `det_base.yaml`, `exp/voc_phase1.yaml`, `exp/voc_gen.yaml`, `gen/voc.yaml` | `prepare_voc2007.py`, `generate_det.py`, `run_det.py`, `build_det_table.py` | `runs/voc_*`, `runs/proxyfit1000__voc_gen`, `runs/basecheck__voc_gen`, `detection_voc.csv` |
-| Selection: choosing by validation accuracy, random k at equal cost, approximate Successive Halving, union of the top 3 by G and P | | `review7_analysis.py`, `review8_analysis.py` | `review7/selection.csv`, `review8/selection.csv` |
-| Intervals for ρ(G,Δ) − ρ(P,Δ) (bootstrap and Zou's method); ρ for object detection | | `review7_analysis.py`, `review8_analysis.py` | `review7/rho_boot.csv`, `review8/zou.csv`, `review8/det_rho.csv` |
+| Selection chosen by test accuracy (the selection table of the first version) | | `selection_sim.py` | `selection_sim.csv` |
+| On top of TrivialAugment, CIFAR-100 | `exp/combo_gen.yaml` | `run_exp.py` | `runs/combo_gen`, `runs/proxyfit1000__combo_gen` |
 | Seed noise of G, real vs. generated loss, proxy length, detection loss components | | `review7_analysis.py` | `review7/g_noise.csv`, `loss_split.csv`, `proxy_length.csv`, `det_components.csv` (uses `runs/proxyfit{250,500,1000,2000,4000}__*`) |
-| G from a subset of the generated images, with and without repetition | same experiment files, `run_exp.py --gen-ratio <r> [--gen-repeat <k>]` | `review7_repeat.py` | `runs/frac*`, `runs/rep*`, `review7/repeat.csv` |
 | Moving the validation data into training (baseline) | `exp/trainval_base.yaml`, `exp/in100_trainval.yaml` | `review7_repeat.py` | `runs/trainval_base`, `runs/in100_trainval`, `review7/trainval.csv` |
 | Doubled full-run budget (32000 iterations) | `exp/budget32k_gen.yaml` | `run_exp.py` | `runs/budget32k_gen` |
 
@@ -88,19 +98,18 @@ LaTeX tables that the scripts produce are written to `results/tables/`.
 
 ```bash
 python scripts/aggregate.py               # per-seed results -> results/runs.csv, results/conditions.csv (Delta per condition)
-python scripts/build_table.py             # all conditions with Delta, FID, DS, P, G -> results/all_conditions.csv (Table 2, Figure 2)
-python scripts/build_det_table.py         # object detection -> results/detection_voc.csv
-python scripts/review_analyses.py         # rank correlations without label noise, bootstrap intervals (Table 2, Appendix D)
-python scripts/review2_baselines.py       # trivial predictors and partial correlation controlling for strength and ratio (Table 3)
-python scripts/review2_early.py           # confidence, EL2N, learning-curve extrapolation and validation loss (Table 3)
-python scripts/selection_sim.py           # simulation of choosing a candidate (Table 4)
-python scripts/review3_analyses.py        # robustness: top half, NDCG, leave one family out (Table 8)
-python scripts/food_analysis.py           # Food-101 (Table 9)
-python scripts/review5_analysis.py        # Flowers102 with TrivialAugment, near-duplicates and shortcuts (Tables 10 and 11)
-python scripts/review6_analysis.py        # sets with reduced diversity (Table 12)
-python scripts/review7_analysis.py        # selection by validation accuracy, intervals, seed noise, proxy length -> results/review7/
-python scripts/review7_repeat.py          # G from repeated subsets; validation data moved into training -> results/review7/
-python scripts/review8_analysis.py        # random k, Successive Halving, union of G and P, Zou intervals -> results/review8/ (run after review7_analysis.py)
+python scripts/build_table.py             # all conditions with Delta, FID, DS, P, G -> results/all_conditions.csv (Tables 1 and 2, Figure 2)
+python scripts/build_det_table.py         # object detection -> results/detection_voc.csv (Table 5)
+python scripts/review_analyses.py         # rank correlations without label noise, bootstrap intervals (Table 1)
+python scripts/review2_baselines.py       # trivial predictors and partial correlation controlling for strength and ratio (Table 9)
+python scripts/review2_early.py           # confidence, EL2N, learning-curve extrapolation and validation loss (Table 9)
+python scripts/review3_analyses.py        # robustness: top half, NDCG, leave one family out (Table 10)
+python scripts/food_analysis.py           # Food-101 (Table 13)
+python scripts/review5_analysis.py        # Flowers102 with TrivialAugment, near-duplicates and colour patches (Section 6, Table 6)
+python scripts/review6_analysis.py        # sets with reduced diversity (Section 6)
+python scripts/review7_analysis.py        # selection by validation accuracy, intervals (Tables 3 and 11) -> results/review7/
+python scripts/review7_repeat.py          # G from repeated subsets (Table 14) -> results/review7/
+python scripts/review8_analysis.py        # random k, Successive Halving, union of G and P, Zou intervals, detection rho (Tables 3, 5 and 11) -> results/review8/ (run after review7_analysis.py)
 ```
 
 ### (B) Rerun the experiments
@@ -145,17 +154,17 @@ python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0 1 2 --prefix proxyfit1000__
 ```
 
-Extra runs for Table 3 (the early-training signals the paper compares G with):
+Extra runs for Table 9 (the early-training signals the paper compares G with):
 
 ```bash
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0 1 2 --prefix cart1000__ --fit-checkpoints 5   # per-image outputs during training (confidence, EL2N)
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --stop-at 1000 --seeds 0 1 2 --prefix trunc1000__                     # full schedule stopped early (learning-curve extrapolation)
 ```
 
-Extra runs for the analyses added after the v5 preprint:
+Extra runs for Successive Halving (Table 3) and Table 14:
 
 ```bash
-# proxy runs of other lengths (proxy length, Successive Halving): B = 500, 2000, 4000 from scratch; 250, 500 for the pretrained models
+# proxy runs of other lengths (Successive Halving): B = 500, 2000, 4000 from scratch; 250, 500 for the pretrained models
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 2000 --seeds 0 1 2 --prefix proxyfit2000__
 # G from a subset of the generated images: 10% / 25% without repetition, and repeated to a mix ratio of 1.0
 python scripts/run_exp.py configs/exp/fixedsteps_gen.yaml --steps 1000 --seeds 0 1 2 --gen-ratio 0.1 --prefix frac10_1000__
@@ -186,8 +195,9 @@ By default it uses `~/miniconda3/envs/augpred-eval/bin/python`; set `COCO_EVAL_P
 
 ## Archive and citation
 
-The code and results of release v1.0.0 (the v5 preprint) are archived on Zenodo: [10.5281/zenodo.24156494](https://doi.org/10.5281/zenodo.24156494).
-The additions listed under "Added after the v5 preprint" are not part of that archive.
+Each release is archived on Zenodo.
+Release v2.0.0 matches the current version of the preprint.
+Release v1.0.0 matches the first version of the preprint: [10.5281/zenodo.24156494](https://doi.org/10.5281/zenodo.24156494); it does not contain ImageNet-100, object detection or the selection baselines of Table 3.
 
 ## License
 
