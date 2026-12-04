@@ -2,7 +2,7 @@
 
 Code, configurations and per-seed results for the paper "Can the Effect of Generative Data Augmentation Be Estimated in Advance? Distribution Metrics versus Short Proxy Training".
 Preprint: https://doi.org/10.5281/zenodo.24156590 (Zenodo; this DOI always points to the latest version).
-The first version of the preprint was titled "Can a Short Training Run Choose a Generative Data Augmentation?"; its code and results are release v1.0.0.
+
 
 This repository contains only what is needed to check and reproduce the experiments and analyses in the paper.
 Datasets, generated images and model weights are not included (see "Reproducing").
